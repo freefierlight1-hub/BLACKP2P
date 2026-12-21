@@ -1,8 +1,9 @@
 {
    "id": "./",
-   "name": "BLACKP2P - سوق الحسابات الآمن",
-   "short_name": "BLACKP2P",
-   "description": "منصة BLACKP2P للتداول والبيع والشراء بطريقة سهلة وآمنة.",
+   "name": "ضمان DAMAN P2P - سوق الحسابات الآمن",
+   "short_name": "ضمان P2P",
+   "description": "منصة ضمان DAMAN P2P: وساطة آمنة لبيع وشراء الحسابات في السودان.",
+   "version": "1.6.3",
    "lang": "ar",
    "dir": "rtl",
    "start_url": "./",
