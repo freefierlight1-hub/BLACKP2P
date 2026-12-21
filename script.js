@@ -6,7 +6,6 @@ const app=initializeApp({apiKey:"AIzaSyAR9wR9J8Qh1Git78zIT4pc6VVWIKemN40",authDo
 const auth=getAuth(app),db=getDatabase(app),R=p=>ref(db,p);
 
 const WORKER_URL = "https://late-haze-3fe4.freefierlight1.workers.dev";
-const IMGBB_API_KEY = "53bcd76af848af724a74013f151c9743";
 
 const $=id=>document.getElementById(id);
 window.$ = $; 
@@ -21,7 +20,11 @@ const Security = {
   esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
   img: a => { if (!a) return []; let arr = typeof a === 'string' ? [a] : Object.values(a); return arr.filter(x => typeof x === 'string' && (x.startsWith('http') || /^data:image\/(jpeg|png|webp);base64,/.test(x))); }
 };
+Security.safeUrl = u => typeof u === 'string' && /^https:\/\/([a-z0-9-]+\.)?ibb\.co\/[A-Za-z0-9_\-\/.]+$/i.test(u);
+Security.img = a => { if (!a) return []; const arr = typeof a === 'string' ? [a] : Object.values(a); return arr.filter(Security.safeUrl); };
 const E=Security.esc;
+const APP_VERSION='1.6.3';
+window.APP_VERSION=APP_VERSION;
 
 const ok=t=>Swal.fire({icon:'success',title:t,timer:1400,showConfirmButton:false});
 const bad=e=>e && e.message==='CANCEL' ? 0 : Swal.fire({icon:'error',title:'تعذر التنفيذ',text:e.message||String(e)});
@@ -59,7 +62,7 @@ const form=(title,html,fn,btn='إرسال')=>Swal.fire({
 
 const inp=(id,ph,t='text')=>`<input id="${id}" type="${t}" placeholder="${ph}">`;
 
-const compressToBlob = (f, text = 'BLACKP2P') => new Promise((res, rej) => {
+const compressToBlob = (f, text = 'DAMAN P2P') => new Promise((res, rej) => {
     const i = new Image();
     i.onload = () => {
         const s = Math.min(1, 800 / Math.max(i.width, i.height));
@@ -265,7 +268,7 @@ function showSignInScreen(){
     <div class="auth-container">
         <div class="auth-glow"></div>
         <div class="auth-logo"><i class="fa-solid fa-shield-halved"></i></div>
-        <h1 class="auth-title">BLACKP2P</h1>
+        <h1 class="auth-title">ضمان DAMAN P2P</h1>
         <p class="auth-sub">منصة الوساطة الآمنة لبيع وشراء الحسابات. أموالك محمية 100%.</p>
         <div class="auth-card">
             <button class="btn-social btn-google" onclick="signIn()">
@@ -401,7 +404,7 @@ onAuthStateChanged(auth, async u => {
 
     GU.push(onValue(R('settings'), s => {
       S = s.val() || {}; settingsLoaded = true;
-      $('ttl').textContent = S.siteName || 'BLACKP2P';
+      $('ttl').textContent = 'ضمان DAMAN P2P';
       const t = $('tick');
       if (S.tickerText) { t.textContent = S.tickerText; t.classList.remove('hidden'); } else { t.classList.add('hidden'); }
       const wasMaintenance = maintenanceActive;
@@ -611,6 +614,7 @@ function feed() {
   <div style="display:flex;gap:5px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px" class="hide-scroll">
     ${sortOpts.map(([k,l]) => `<button class="chip ${F.sort===k?'active':''}" data-sort="${k}" style="padding:5px 12px;font-size:11px"><i class="fa-solid ${k==='new'?'fa-clock':k==='lo'?'fa-arrow-down-wide-short':'fa-arrow-up-wide-short'}" style="font-size:9px"></i>${l}</button>`).join('')}
   </div>
+  <div id="vip-slider" class="vip-wrap"></div>
   <div id="list" class="posts-grid"></div>
   <div id="load-more" style="text-align:center; margin-top:20px;"></div>`;
   
@@ -622,6 +626,7 @@ function feed() {
 }
 
 function renderFeed() {
+  try { TX.vip(); } catch (_) {}
   let a = Object.entries(P).map(([id,p]) => ({id, ...p})).filter(p => p.status === 'active');
   const q = F.q.toLowerCase();
   a = a.filter(p => (!q || [p.game,p.desc,p.server].join(' ').toLowerCase().includes(q)) && (!F.game || (p.game||'').toLowerCase() === F.game.toLowerCase()));
@@ -703,8 +708,8 @@ function renderFeed() {
 
 window.sharePost = (game, price, id) => {
     const url = window.location.origin + window.location.pathname + '?post=' + id;
-    const text = `تصفح هذا الحساب على منصة BLACKP2P الآمنة:\n🎮 ${game}\n💰 السعر: ${price} ج`;
-    if (navigator.share) { navigator.share({ title: 'BLACKP2P - ' + game, text: text, url: url }).catch(()=>{}); } 
+    const text = `تصفح هذا الحساب على منصة ضمان DAMAN P2P الآمنة:\n🎮 ${game}\n💰 السعر: ${price} ج`;
+    if (navigator.share) { navigator.share({ title: 'ضمان DAMAN P2P - ' + game, text: text, url: url }).catch(()=>{}); } 
     else { navigator.clipboard.writeText(text + '\n🔗 الرابط: ' + url); ok('تم نسخ رابط الإعلان للمشاركة'); }
 };
 
@@ -858,7 +863,7 @@ window.openPost = async (id, fromHistory = false) => {
           <div style="display:flex; gap:5px; margin-top:6px; justify-content:flex-end;">
               ${canBump ? `<button class="icon-btn" style="width:auto; padding:0 10px; border-radius:8px; background:var(--gold-bg); color:var(--gold-tx); border:1px solid var(--gold-bd); font-size:11px; font-weight:800;" onclick="bumpPost('${id}')"><i class="fa-solid fa-arrow-up"></i> رفع</button>` : ''}
               <button class="icon-btn" style="width:32px; height:32px; border-radius:8px;" onclick="toggleFav('${id}')" id="favBtn"><i class="${isFav ? 'fa-solid fa-heart text-red-500' : 'fa-regular fa-heart'}"></i></button>
-              <button class="icon-btn" style="width:32px; height:32px; border-radius:8px;" onclick="sharePost('${E(p.game)}', ${p.price}, '${id}')"><i class="fa-solid fa-share-nodes"></i></button>
+              <button class="icon-btn" style="width:32px; height:32px; border-radius:8px;" onclick="sharePost(decodeURIComponent('${encodeURIComponent(p.game).replace(/'/g,'%27')}'), ${Number(p.price)||0}, '${id}')"><i class="fa-solid fa-share-nodes"></i></button>
           </div>
         </div>
       </div>
@@ -866,7 +871,7 @@ window.openPost = async (id, fromHistory = false) => {
       <div style="background:var(--success-bg); border:1px solid var(--success-bd); border-radius:10px; padding:10px; display:flex; align-items:center; gap:8px; margin-bottom:14px;">
           <i class="fa-solid fa-shield-check" style="color:var(--success-tx); font-size:18px;"></i>
           <div>
-              <b style="font-size:12px; color:var(--success-tx); display:block;">ضمان BLACKP2P</b>
+              <b style="font-size:12px; color:var(--success-tx); display:block;">ضمان DAMAN P2P</b>
               <span style="font-size:10px; color:var(--success-tx); font-weight:700;">أموالك محجوزة بأمان حتى تستلم الحساب وتغيّر بياناته.</span>
           </div>
       </div>
@@ -1043,11 +1048,11 @@ window.add = function() {
 
     <label style="font-size:11px;font-weight:800;color:var(--text-3);display:block;margin-bottom:5px">صور الحساب (حتى 10 صور)</label>
     <div style="position:relative;border:2px dashed var(--border-2);background:var(--surface-2);border-radius:12px;padding:20px;text-align:center;cursor:pointer;margin-bottom:12px"><input id="a_f" type="file" accept="image/*" multiple style="position:absolute;inset:0;opacity:0;cursor:pointer"><i class="fa-solid fa-cloud-arrow-up" style="font-size:26px;color:var(--text-3);margin-bottom:6px;display:block"></i><span style="font-size:12px;font-weight:800;color:var(--text-2);display:block">اضغط لاختيار الصور</span><span id="file-count" style="font-size:10.5px;color:var(--text-3);font-weight:700;margin-top:4px;display:block"></span></div>
-    <div style="background:var(--warn-bg);border:1px solid var(--warn-bd);border-radius:10px;padding:11px;margin-bottom:14px"><p style="font-size:11px;color:var(--warn-tx);font-weight:900;margin-bottom:8px"><i class="fa-solid fa-lock"></i> بيانات الدخول (مشفرة)</p><input id="a_e" type="text" placeholder="إيميل / اسم الحساب" style="background:var(--surface);border-color:var(--warn-bd);margin-bottom:6px;font-size:12px"><input id="a_w" type="password" placeholder="كلمة المرور" style="background:var(--surface);border-color:var(--warn-bd);margin:0;font-size:12px"></div>
+    <div style="background:var(--info-bg);border:1px solid var(--info-bd);border-radius:10px;padding:11px;margin-bottom:14px"><p style="font-size:12px;color:var(--info-tx);font-weight:900;margin-bottom:4px"><i class="fa-solid fa-shield-halved"></i> لا تكتب بيانات الدخول هنا</p><p style="font-size:11px;color:var(--text-3);line-height:1.8">لن يُطلب منك إيميل أو كلمة مرور مع الإعلان. بعد إتمام البيع يظهر لك زر <b>نقل الملكية</b> في الدردشة، وتُرسَل البيانات مشفّرة للمشتري فقط ولا يراها الدعم الفني.</p></div>
     <button class="btn btn-primary" style="width:100%;padding:14px;font-size:13px" id="a_b">نشر للمراجعة</button>
   </div>`;
   
-  window.updateLinkInput = () => { const type = $('a_l').value; const input = $('a_e'); if (type === 'Facebook') { input.type = 'tel'; input.placeholder = 'رقم الهاتف'; } else if (type === 'Google' || type === 'Apple' || type === 'Email') { input.type = 'email'; input.placeholder = 'البريد الإلكتروني'; } else { input.type = 'text'; input.placeholder = 'اسم الحساب'; } };
+  window.updateLinkInput = () => {};
   updateLinkInput();
   
   if ($('a_neg')) $('a_neg').onchange = e => $('a_neg_box').classList.toggle('hidden', !e.target.checked);
@@ -1057,7 +1062,7 @@ window.add = function() {
     if(!requireAuth()) return;
     try {
       Security.limit('post', 5, 36e5);
-      const g = Security.text($('a_g').value, 2, 40), sv = Security.text($('a_s').value, 1, 40), d = Security.text($('a_d').value, 10, 800), pr = Security.amount($('a_p').value, 1, 100000000), em = Security.text($('a_e').value, 3, 120), pw = Security.text($('a_w').value, 3, 120);
+      const g = Security.text($('a_g').value, 2, 40), sv = Security.text($('a_s').value, 1, 40), d = Security.text($('a_d').value, 10, 800), pr = Security.amount($('a_p').value, 1, 100000000);
       const fs = [...$('a_f').files]; 
       if (fs.length === 0) throw new Error('ارفع صور الحساب');
       const wantNeg = !!(S.negotiationEnabled && $('a_neg') && $('a_neg').checked);
@@ -1071,22 +1076,12 @@ window.add = function() {
       Swal.fire({title:'جاري رفع الصور للسيرفر...', didOpen:()=>Swal.showLoading(), showConfirmButton:false}); 
       
       const photos = []; for (const f of fs) { photos.push(await img(f)); }
-      
-      Swal.update({title:'جاري تأمين بيانات الحساب...'});
-      const idToken = await auth.currentUser.getIdToken();
-      const encRes = await fetch(WORKER_URL + "/encrypt", {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken }, body: JSON.stringify({ email: em, password: pw })
-      });
-      const encData = await encRes.json();
-      if (!encRes.ok) throw new Error(encData.error || 'فشل تأمين البيانات.');
 
       const id = push(R('posts')).key; 
       
       const isAutoBuyChecked = isPro && $('a_auto') ? $('a_auto').checked : false;
 
       await set(R('posts/' + id), { sellerId: me.uid, sellerName: me.name, sellerVerified: me.verified, sellerSince: me.createdAt, game: g, server: sv, desc: d, price: pr, linkType: $('a_l').value, photos, likeCount: 0, status: isPro ? 'active' : 'pending', createdAt: Date.now(), featured: isPro ? true : false, isAutoBuy: isAutoBuyChecked, negotiable: wantNeg });
-      
-      await set(R('post_private/' + id), {email: encData.encryptedEmail, password: encData.encryptedPass});
       if (wantNeg) { try { await set(R('post_negotiation/' + id), { minPrice }); } catch (e) { await update(R('posts/' + id), { negotiable: false }).catch(() => {}); } }
       Swal.close(); 
       if(isPro) { ok('تم نشر إعلانك فوراً (عضوية VIP)'); } else { ok('تم الإرسال للمراجعة'); }
@@ -1170,22 +1165,6 @@ async function send(cid, text, image) {
   await set(push(R(`chats/${cid}/messages`)), m);
   await update(R('chats/' + cid), {lastMessage: image ? '📷 صورة' : m.text.slice(0, 60), updatedAt: Date.now(), adminRead: false});
   
-  try {
-      const chat = (await get(R('chats/' + cid))).val();
-      const receiverId = chat.buyerId === me.uid ? chat.sellerId : chat.buyerId;
-      if(receiverId && receiverId !== 'admin_support') {
-          const receiverData = await pubUser(receiverId);
-          if(receiverData && receiverData.isPro && (receiverData.proUntil || 0) > Date.now() && receiverData.autoReplyText) {
-              const msgsSnap = await get(query(R(`chats/${cid}/messages`), limitToLast(2)));
-              const msgs = Object.values(msgsSnap.val() || {}).sort((a,b) => b.createdAt - a.createdAt);
-              if (msgs.length > 0 && msgs[0].type !== 'auto_reply') {
-                  setTimeout(async () => {
-                      await set(push(R(`chats/${cid}/messages`)), { senderId: receiverId, type: 'admin', text: `[رد تلقائي] ${receiverData.autoReplyText}`, createdAt: Date.now(), read: false });
-                  }, 1500);
-              }
-          }
-      }
-  } catch(e) { console.log("Auto reply error", e); }
 }
 
 window.openChat = cid => {
@@ -1233,7 +1212,7 @@ window.openChat = cid => {
   $('mi').oninput = () => { if (Date.now() - last > 2500) { last = Date.now(); set(R(`chats/${cid}/typing/${me.uid}`), last).catch(()=>{}); } };
   
   const renderMsg = m => {
-    if (m.type === 'image' && (m.imageUrl.startsWith('http') || /^data:image\//.test(m.imageUrl))) { return `<img src="${m.imageUrl}" style="border-radius:8px;max-height:200px;max-width:100%;object-fit:contain;cursor:pointer;display:block" onclick="openCustomZoom('${m.imageUrl}')">`; }
+    if (m.type === 'image' && Security.safeUrl(m.imageUrl)) { return `<img src="${m.imageUrl}" style="border-radius:8px;max-height:200px;max-width:100%;object-fit:contain;cursor:pointer;display:block" onclick="openCustomZoom('${m.imageUrl}')">`; }
     else if (m.type === 'transaction') { return `<div style="width:100%;display:flex;justify-content:center;margin:6px 0"><div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:11px;text-align:right;max-width:260px" dir="rtl"><div style="font-weight:900;color:var(--success-tx);margin-bottom:5px;display:flex;justify-content:space-between;gap:8px"><span><i class="fa-solid fa-receipt"></i> ${m.txType || 'معاملة'}</span><span style="color:var(--text-4);font-size:9px" dir="ltr">#${(m.txId||'').slice(0,8)}</span></div><div style="display:flex;justify-content:space-between;color:var(--text-3);margin-bottom:2px"><span>المبلغ:</span><b style="color:var(--text)">${m.amount} ج</b></div><div style="display:flex;justify-content:space-between;color:var(--text-3)"><span>الحالة:</span><b style="color:${m.status==='approved'||m.status==='completed'?'var(--success-tx)':'var(--warn-tx)'}">${m.status}</b></div></div></div>`; }
     else if (m.type === 'system') { return `<div class="msg-system"><div class="msg-system-bubble"><i class="fa-solid fa-circle-info"></i> ${E(m.text)}</div></div>`; }
     else if (m.type === 'admin') { return `<div class="msg-admin"><div class="msg-admin-bubble" style="white-space:pre-line;text-align:right;direction:rtl;"><i class="fa-solid fa-headset"></i> ${E(m.text)}</div></div>`; }
@@ -1251,7 +1230,7 @@ window.openChat = cid => {
     else statusEl.innerHTML = '<span class="status-dot"></span><span>نشطة</span>';
     const t = c.typing || {}; $('ty').textContent = Object.entries(t).some(([u,v]) => u !== me.uid && Date.now() - v < 4000) ? 'يكتب الآن...' : '';
     if (c.dealId && typeof c.dealId === 'string' && c.dealId.trim() !== '' && !d) { U.push(onValue(R('deals/' + c.dealId), x => { d = x.val(); if (d) dealPanel(cid, c, d); })); }
-    if (d) dealPanel(cid, c, d); const isClosed = c.status === 'closed'; const isFrozen = c.frozen;
+    if (d) { dealPanel(cid, c, d); TX.ensureKey(cid, c, d); } const isClosed = c.status === 'closed'; const isFrozen = c.frozen;
     if (isClosed || isFrozen) { $('mi').disabled = true; $('mb').disabled = true; $('mf').disabled = true; $('mi').placeholder = isClosed ? 'تم إغلاق التذكرة' : 'الدردشة مجمدة'; $('mb').style.opacity = 0.5; } 
     else { $('mi').disabled = false; $('mb').disabled = false; $('mf').disabled = false; $('mi').placeholder = 'اكتب رسالة...'; $('mb').style.opacity = 1; }
   }));
@@ -1259,7 +1238,9 @@ window.openChat = cid => {
   U.push(onValue(query(R(`chats/${cid}/messages`), limitToLast(100)), s => {
     const a = Object.values(s.val() || {}).sort((x,y) => x.createdAt - y.createdAt);
     if (a.length === 0) { $('ms').innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-4);font-size:12px;font-weight:700">لا توجد رسائل</div>'; return; }
+    TX.last[cid] = a; TX.ensureKey(cid, c, d);
     $('ms').innerHTML = a.map(m => {
+      const tx = TX.card(m, c); if (tx !== null) return tx;
       if (m.type === 'transaction' || m.type === 'system' || m.type === 'admin') { return renderMsg(m); }
       const isMe = m.senderId === me.uid; const align = isMe ? 'me' : 'other';
       return `<div class="msg-row ${align}"><div class="msg-bubble ${align}">${renderMsg(m)}<span class="msg-time">${timeOnly(m.createdAt)}</span></div></div>`;
@@ -1324,20 +1305,20 @@ function dealPanel(cid, c, d) {
   if (d.status === 'disputed') btns = `<span class="badge badge-warning"><i class="fa-solid fa-triangle-exclamation"></i> نزاع مفتوح</span>`;
   else if (d.status === 'held') {
     if (isBuyer) btns = `<button class="btn btn-ghost" style="padding:5px 10px;font-size:10px" onclick="dispute('${cid}')">إبلاغ</button>`;
-    else if (isSeller) btns = `<button class="btn btn-success" style="padding:5px 10px;font-size:10px" onclick="deliver('${cid}')">تسليم الحساب</button>`;
+    else if (isSeller) btns = `<button class="btn btn-success" style="padding:5px 10px;font-size:10px" onclick="openTransfer('${cid}')"><i class="fa-solid fa-key"></i> نقل الملكية</button>`;
   } else if (d.status === 'delivered') {
     if (isBuyer) {
-        btns = `<button class="btn btn-warning" style="padding:5px 10px;font-size:10px" onclick="reveal('${d.postId}', '${cid}')"><i class="fa-solid fa-eye"></i> عرض البيانات</button>
+        btns = `<button class="btn btn-warning" style="padding:5px 10px;font-size:10px" onclick="openVault('${cid}','${d.postId}')"><i class="fa-solid fa-lock-open"></i> فتح البيانات</button>
                 <button class="btn btn-success" style="padding:5px 10px;font-size:10px" onclick="confirmRx('${cid}')">تأكيد الاستلام</button>
                 <button class="btn btn-danger" style="padding:5px 10px;font-size:10px" onclick="dispute('${cid}')">نزاع</button>`;
     } else if (isSeller) {
-        btns = `<span style="font-size:10px;color:var(--text-3);font-weight:800">بانتظار المشتري</span>`;
+        btns = `<span style="font-size:10px;color:var(--text-3);font-weight:800">بانتظار المشتري</span> <button class="btn btn-ghost" style="padding:5px 10px;font-size:10px" onclick="openTransfer('${cid}')">إعادة إرسال</button>`;
     }
   } else if (d.status === 'completed') {
     btns = `<span class="badge badge-success"><i class="fa-solid fa-check"></i> مكتملة</span>`;
     if (isBuyer) {
-        btns += `<button class="btn btn-warning" style="padding:5px 10px;font-size:10px;margin-right:4px" onclick="reveal('${d.postId}', '${cid}')"><i class="fa-solid fa-eye"></i> عرض البيانات</button>
-                 <button class="btn btn-ghost" style="padding:5px 10px;font-size:10px;margin-right:4px" onclick="rate('${d.sellerId}')">تقييم</button>`;
+        btns += `<button class="btn btn-warning" style="padding:5px 10px;font-size:10px;margin-right:4px" onclick="openVault('${cid}','${d.postId}')"><i class="fa-solid fa-lock-open"></i> فتح البيانات</button>
+                 <button class="btn btn-ghost" style="padding:5px 10px;font-size:10px;margin-right:4px" onclick="rate('${d.sellerId}','${c.dealId}')">تقييم</button>`;
     }
   } else if (d.status === 'refunded') { btns = `<span class="badge badge-danger"><i class="fa-solid fa-rotate-left"></i> مسترد</span>`; }
   if (['completed','refunded','cancelled'].includes(d.status) && c && c.status !== 'closed') btns += `<button class="btn btn-danger" style="padding:5px 10px;font-size:10px;margin-right:4px" onclick="closeChatUser('${cid}')"><i class="fa-solid fa-xmark"></i> إغلاق الدردشة</button>`;
@@ -1345,6 +1326,7 @@ function dealPanel(cid, c, d) {
   const steps = ['held', 'delivered', 'completed']; const idx = steps.indexOf(d.status);
   const step = (label, done, icon) => `<div class="deal-step"><div class="deal-step-circle ${done ? 'done' : ''}"><i class="fa-solid ${icon}"></i></div><span class="deal-step-label ${done ? 'done' : ''}">${label}</span></div>`;
   el.innerHTML = `<div class="deal-panel"><div class="deal-header"><b class="deal-amount">${d.amount} ج</b><div class="deal-actions">${btns}</div></div><div class="deal-steps">${step('الدفع', true, 'fa-check')}${step('التسليم', idx >= 1, 'fa-box')}${step('الاكتمال', idx >= 2, 'fa-flag-checkered')}</div></div>`;
+  el.insertAdjacentHTML('beforeend', TX.tip(d, isBuyer, isSeller));
 }
 
 window.deliver = async cid => {
@@ -1412,7 +1394,7 @@ window.reveal = async (pid, cid) => {
 window.confirmRx = async cid => { 
     if(!requireAuth()) return; 
     try { 
-        if (!await ask('هل قمت بضغط زر (عرض البيانات) وتغيير بيانات الحساب لضمان عدم سرقته؟ لا يمكن التراجع بعد التأكيد.')) return; 
+        if (!await ask('هل فتحت البيانات وتأكدت أن الحساب مطابق للوصف وغيّرت بياناته؟ بعد التأكيد يُحوَّل المبلغ للبائع ولا يمكن التراجع.')) return; 
         Swal.fire({title:'جاري تأكيد الاستلام...', didOpen:()=>Swal.showLoading()});
         const idToken = await auth.currentUser.getIdToken();
         const response = await fetch(WORKER_URL + "/confirm-receipt", { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken }, body: JSON.stringify({ chatId: cid }) });
@@ -1439,7 +1421,7 @@ window.dispute = async cid => {
         Swal.close(); ok('تم فتح النزاع وسيراجعه الدعم');
     } catch(e) { Swal.close(); bad(e); }
 };
-window.rate = async sid => { if(!requireAuth()) return; if (!sid) return bad(new Error('معرف غير صالح')); const {value: v} = await Swal.fire({title:'تقييم البائع', input:'select', inputOptions:{5:'⭐⭐⭐⭐⭐',4:'⭐⭐⭐⭐',3:'⭐⭐⭐',2:'⭐⭐',1:'⭐'}, showCancelButton:true}); if (!v) return; try { await set(R(`ratings/${sid}/${me.uid}`), {rating: +v, createdAt: Date.now()}); ok('شكراً لتقييمك'); } catch(e) { bad(e); } };
+window.rate = async (sid, dealId) => { if(!requireAuth()) return; if (!sid || !dealId) return bad(new Error('معرف غير صالح')); const {value: v} = await Swal.fire({title:'تقييم البائع', input:'select', inputOptions:{5:'⭐⭐⭐⭐⭐',4:'⭐⭐⭐⭐',3:'⭐⭐⭐',2:'⭐⭐',1:'⭐'}, showCancelButton:true}); if (!v) return; try { const idToken = await auth.currentUser.getIdToken(); const r = await fetch(WORKER_URL + '/rate', { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken}, body: JSON.stringify({ dealId, sellerId: sid, rating: +v }) }); const d = await r.json(); if (!r.ok) throw new Error(d.error || 'فشل التقييم'); ok('شكراً لتقييمك'); } catch(e) { bad(e); } };
 
 async function wallet() {
   if(!requireAuth()) return;
@@ -1450,23 +1432,71 @@ async function wallet() {
     const deps = toTransactions(depsSnap); const wds = toTransactions(wdsSnap);
     const allTxs = [...deps.map(d => ({...d, type: 'dep'})), ...wds.map(w => ({...w, type: 'wd'}))].sort((a,b) => b.createdAt - a.createdAt);
     if (allTxs.length === 0) { $('tx-history').innerHTML = '<div class="empty-state"><i class="fa-regular fa-folder-open"></i><p>لا توجد معاملات</p></div>'; return; }
-    $('tx-history').innerHTML = allTxs.map(tx => { const isDep = tx.type === 'dep'; const stMap = {pending: 'badge-warning', approved: 'badge-success', rejected: 'badge-danger'}; const stLabel = {pending: 'معلق', approved: 'مقبول', rejected: 'مرفوض'}; return `<div class="card" style="padding:10px 12px;margin-bottom:0"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;border-radius:8px;background:${isDep ? 'var(--success-bg)' : 'var(--danger-bg)'};color:${isDep ? 'var(--success-tx)' : 'var(--danger-tx)'};display:flex;align-items:center;justify-content:center;font-size:13px"><i class="fa-solid ${isDep ? 'fa-arrow-down' : 'fa-arrow-up'}"></i></div><div><b style="font-size:12px;font-weight:900;color:var(--text);display:block">${isDep ? 'شحن' : 'سحب'}</b><span style="font-size:10px;color:var(--text-3);font-weight:700">${ago(tx.createdAt)}</span></div></div><div style="text-align:left"><b style="font-size:13px;font-weight:900;color:${isDep ? 'var(--success-tx)' : 'var(--danger-tx)'};display:block" dir="ltr">${isDep ? '+' : '-'}${tx.amount} ج</b><span class="badge ${stMap[tx.status]}" style="font-size:9px;margin-top:2px">${stLabel[tx.status]}</span></div></div></div>`; }).join('');
+    $('tx-history').innerHTML = allTxs.map(tx => { const isDep = tx.type === 'dep'; const stMap = {pending: 'badge-warning', approved: 'badge-success', rejected: 'badge-danger'}; const stLabel = {pending: 'معلق', approved: 'مقبول', rejected: 'مرفوض'}; return `<div class="card" style="padding:10px 12px;margin-bottom:0"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;border-radius:8px;background:${isDep ? 'var(--success-bg)' : 'var(--danger-bg)'};color:${isDep ? 'var(--success-tx)' : 'var(--danger-tx)'};display:flex;align-items:center;justify-content:center;font-size:13px"><i class="fa-solid ${isDep ? 'fa-arrow-down' : 'fa-arrow-up'}"></i></div><div><b style="font-size:12px;font-weight:900;color:var(--text);display:block">${isDep ? 'شحن' : 'سحب'}${(tx.methodName || tx.method) ? ' · ' + E(tx.methodName || tx.method) : ''}</b><span style="font-size:10px;color:var(--text-3);font-weight:700">${ago(tx.createdAt)}</span></div></div><div style="text-align:left"><b style="font-size:13px;font-weight:900;color:${isDep ? 'var(--success-tx)' : 'var(--danger-tx)'};display:block" dir="ltr">${isDep ? '+' : '-'}${tx.amount} ج</b><span class="badge ${stMap[tx.status]}" style="font-size:9px;margin-top:2px">${stLabel[tx.status]}</span></div></div></div>`; }).join('');
   } catch(e) { $('tx-history').innerHTML = '<p style="text-align:center;color:var(--danger-tx);font-size:12px;font-weight:700">تعذر جلب السجل</p>'; }
 }
 
 const fetchList = async p => Object.entries((await get(R(p))).val() || {}).map(([id, o]) => ({id, ...o})).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-window.deposit = () => { if(!requireAuth()) return; form('شحن الرصيد', `<p style="font-size:11px;font-weight:800;color:var(--danger-tx);background:var(--danger-bg);padding:8px;border-radius:8px;border:1px solid var(--danger-bd);margin-bottom:8px">${E(S.depositWarning || 'يرجى تحويل المبلغ ثم إرفاق صورة الإيصال.')}</p><p style="font-size:11px;font-weight:800;background:var(--surface-2);padding:8px;border-radius:8px;border:1px solid var(--border);margin-bottom:10px">${E(S.bankName || '')} · ${E(S.accountName || '')} · <b style="color:var(--success-tx);font-size:12px">${E(S.walletNumber || '')}</b></p>${inp('f_a','المبلغ (ج)','number')}<input id="f_f" type="file" accept="image/*" style="font-size:11px;padding:8px">`, async () => { 
-    const a = Security.amount($('f_a').value, 100, 10000000); 
-    const url = await img($('f_f').files[0]); 
-    await set(push(R('deposits')), {userId: me.uid, userName: me.name, amount: a, receiptUrl: url, status: 'pending', createdAt: Date.now()}); 
-    ok('تم إرسال الإيصال للمراجعة'); go('wallet'); 
-}); };
+// ===== طرق الدفع (بنكك / فوري / ماي كاشي): البيانات من payment_methods وتُدار من لوحة الأدمن =====
+const PAY_IDS = ['bankak', 'fawry', 'mycashi'];
+const normPayDigits = v => String(v == null ? '' : v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[\s\-]/g, '');
+const loadPayMethods = async () => {
+  const v = (await get(R('payment_methods'))).val() || {};
+  return PAY_IDS.map(id => ({ id, ...(v[id] || {}) })).filter(m => m.enabled === true && m.accountName && m.accountNumber);
+};
+const payUnavailable = () => Swal.fire({ icon: 'info', title: 'غير متاح حالياً', text: 'لا توجد طرق دفع مفعّلة في الوقت الحالي. حاول لاحقاً أو تواصل مع الدعم.', confirmButtonText: 'حسناً' });
+const payLogoHtml = (id, size) => (window.payLogo ? window.payLogo(id, size) : '');
+const payMethodSelect = pms => `<select id="f_m" style="margin-bottom:8px"><option value="">اختر طريقة السحب</option>${pms.map(m => `<option value="${E(m.id)}">${E(m.name || m.id)}</option>`).join('')}</select>`;
+window.pickPay = id => {
+  const m = (window.__pms || []).find(x => x.id === id); if (!m) return;
+  window.__pmSel = m;
+  (window.__pms || []).forEach(x => { const b = document.getElementById('pmo_' + x.id); if (b) b.style.borderColor = x.id === id ? '#8b5cf6' : 'var(--border)'; });
+  const box = document.getElementById('pm_info');
+  if (box) box.innerHTML = `<div style="display:flex;align-items:center;gap:10px">${payLogoHtml(m.id, 36)}<div style="flex:1;min-width:0;text-align:right"><b style="font-size:12px;font-weight:900;color:var(--text);display:block">${E(m.name || '')}</b><span style="font-size:11px;font-weight:700;color:var(--text-3)">${E(m.accountName)}</span></div></div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;background:var(--surface);border:1px dashed var(--border);border-radius:8px;padding:8px 10px"><b dir="ltr" style="font-size:14px;font-weight:900;color:var(--success-tx);letter-spacing:.5px">${E(m.accountNumber)}</b><button type="button" id="pm_copy" onclick="copyPay()" style="font-size:11px;font-weight:800;border:1px solid var(--border);border-radius:8px;padding:5px 10px;background:var(--surface-2);color:var(--text);cursor:pointer;font-family:inherit"><i class="fa-regular fa-copy"></i> نسخ</button></div>`;
+};
+window.copyPay = () => {
+  const m = window.__pmSel; if (!m) return;
+  const b = document.getElementById('pm_copy');
+  const done = () => { if (b) { b.innerHTML = '<i class="fa-solid fa-check"></i> تم النسخ'; setTimeout(() => { if (b) b.innerHTML = '<i class="fa-regular fa-copy"></i> نسخ'; }, 1500); } };
+  try { navigator.clipboard.writeText(String(m.accountNumber)).then(done).catch(() => {}); } catch (_) {}
+};
 
-window.withdraw = () => { if(!requireAuth()) return; form('طلب سحب', inp('f_a','المبلغ (ج)','number') + inp('f_m','الطريقة (مثال: فودافون كاش)') + inp('f_c','رقم الحساب/المحفظة') + inp('f_n','اسم صاحب الحساب'), async () => { 
+window.deposit = async () => {
+  if (!requireAuth()) return;
+  let pms; try { pms = await loadPayMethods(); } catch (e) { return payUnavailable(); }
+  if (!pms.length) return payUnavailable();
+  window.__pms = pms; window.__pmSel = null;
+  const opts = pms.map(m => `<button type="button" id="pmo_${E(m.id)}" onclick="pickPay('${E(m.id)}')" style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:84px;padding:10px 6px;border:2px solid var(--border);border-radius:12px;background:var(--surface);cursor:pointer;font-family:inherit">${payLogoHtml(m.id, 40)}<b style="font-size:11px;font-weight:900;color:var(--text)">${E(m.name || '')}</b></button>`).join('');
+  form('شحن الرصيد', `<p style="font-size:11px;font-weight:800;color:var(--danger-tx);background:var(--danger-bg);padding:8px;border-radius:8px;border:1px solid var(--danger-bd);margin-bottom:8px">${E(S.depositWarning || 'يرجى تحويل المبلغ ثم إرفاق صورة الإيصال.')}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${opts}</div><div id="pm_info" style="font-size:11px;font-weight:800;background:var(--surface-2);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px;text-align:center;color:var(--text-3)">اختر طريقة الدفع لعرض بيانات الحساب</div>${inp('f_a','المبلغ (ج)','number')}<input id="f_f" type="file" accept="image/*" style="font-size:11px;padding:8px">`, async () => {
+    const m = window.__pmSel; if (!m) throw new Error('اختر طريقة الدفع');
+    const a = Security.amount($('f_a').value, 100, 10000000);
+    const file = $('f_f').files[0]; if (!file) throw new Error('أرفق صورة الإيصال');
+    const sig = [m.id, a, file.name, file.size].join('|');
+    let saved = null; try { saved = JSON.parse(sessionStorage.getItem('depKey') || 'null'); } catch (_) {}
+    let idemKey;
+    if (saved && saved.sig === sig) idemKey = saved.key;
+    else { Security.limit('dep', 5, 36e5); idemKey = crypto.randomUUID(); sessionStorage.setItem('depKey', JSON.stringify({ sig, key: idemKey })); }
+    const url = await img(file);
+    const idToken = await auth.currentUser.getIdToken();
+    let response, result;
+    try {
+      response = await fetch(WORKER_URL + '/deposit-request', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken }, body: JSON.stringify({ methodId: m.id, amount: a, receiptUrl: url, idempotencyKey: idemKey }) });
+      result = await response.json();
+    } catch (netErr) { throw new Error('انقطع الاتصال. أعد المحاولة وسيتم استكمال الطلب دون تكرار.'); }
+    if (!response.ok) throw new Error(result.error || 'فشل الاتصال بالخادم');
+    sessionStorage.removeItem('depKey');
+    ok('تم إرسال الإيصال للمراجعة'); go('wallet');
+  });
+  if (pms.length === 1) setTimeout(() => pickPay(pms[0].id), 60);
+};
+
+window.withdraw = async () => { if(!requireAuth()) return; let pms; try { pms = await loadPayMethods(); } catch (e) { return payUnavailable(); } if (!pms.length) return payUnavailable(); form('طلب سحب', inp('f_a','المبلغ (ج)','number') + payMethodSelect(pms) + inp('f_c','رقم الحساب/المحفظة') + inp('f_n','اسم صاحب الحساب'), async () => { 
     const a = Security.amount($('f_a').value, 50, 10000000);
     if (a > me.balance) throw new Error('الرصيد غير كافٍ');
-    const payload = { amount: a, method: Security.text($('f_m').value, 2, 40), account: Security.text($('f_c').value, 3, 60), accountName: Security.text($('f_n').value, 3, 60) };
+    const methodId = $('f_m').value; if (!PAY_IDS.includes(methodId)) throw new Error('اختر طريقة السحب');
+    const acct = normPayDigits($('f_c').value); if (!/^[0-9]{4,20}$/.test(acct)) throw new Error('رقم الحساب يجب أن يكون أرقاماً فقط');
+    const payload = { amount: a, methodId, account: acct, accountName: Security.text($('f_n').value, 3, 60) };
     // مفتاح عملية ثابت لهذه المحاولة: يبقى عند انقطاع الشبكة/الضغط المزدوج، ويتغير إذا تغيّرت البيانات
     const sig = JSON.stringify(payload);
     let saved = null; try { saved = JSON.parse(sessionStorage.getItem('wdKey') || 'null'); } catch (_) {}
@@ -1721,9 +1751,9 @@ window.showTermsPage = (type) => {
   clearU(); view = 'terms';
   const isTerms = type === 'terms';
   const title = isTerms ? 'الشروط والأحكام' : 'سياسة الخصوصية';
-  const content = isTerms ? `<h2>1. طبيعة المنصة (الوساطة)</h2><p>منصة BLACKP2P هي منصة وسيطة تتيح بيع وشراء الحسابات بين المستخدمين. المنصة لا تمتلك الحسابات ولا تتحمل مسؤولية أي إجراء من شركات الألعاب.</p><h2>2. نظام الضمان (Escrow)</h2><p>عند شراء إعلان، يُخصم المبلغ ويُحجز لدى المنصة. لا يُحوَّل للبائع إلا بعد تأكيد المشتري للاستلام أو مرور 72 ساعة تلقائياً.</p><h2>3. مسؤوليات البائع</h2><ul><li>الحساب ملك للبائع بشكل قانوني.</li><li>يُمنع بيع الحسابات المسروقة (حظر نهائي وإبلاغ الجهات).</li></ul><h2>4. مسؤوليات المشتري</h2><ul><li>تأمين الحساب فوراً (تغيير كلمة المرور والبريد).</li><li>تأكيد الاستلام خلال 24 ساعة (وإلا يتم التأكيد تلقائياً بعد 72 ساعة).</li></ul><h2>5. النزاعات والاسترداد</h2><p>يحق لأي طرف فتح نزاع خلال 24 ساعة من التسليم. قرار الدعم نهائي.</p><h2>⚠️ تحذير مهم للمشتري</h2><div style="background:#fef2f2; border:2px solid #fecaca; padding:15px; border-radius:10px; margin:15px 0;"><p style="color:#991b1b; font-weight:900; margin-bottom:10px;">بمجرد ضغطك على "عرض البيانات" تُعتبر قانونياً أنك:</p><ul style="color:#7f1d1d; font-weight:700; font-size:13px; padding-right:20px;"><li>استلمت الحساب كاملاً وهو مطابق للوصف.</li><li>تتحمل وحدك مسؤولية تأمينه.</li><li>لا يحق لك فتح نزاع لاحقاً بادعاء "لم أستلم".</li><li>أي محاولة لسرقة الحساب ستؤدي لحظرك نهائياً وإبلاغ الجهات الأمنية.</li></ul></div><h2>6. سياسة الخصوصية</h2><ul><li>بيانات الحسابات مشفرة بـ AES-256.</li><li>لا يمكن رؤيتها إلا في حالات نزاع موثقة.</li><li>كل فك تشفير يُسجل في audit_logs.</li><li>لا نشارك بياناتك مع أطراف ثالثة تسويقياً.</li></ul>` : `<h2>1. جمع المعلومات</h2><p>نحن نجمع بعض المعلومات الأساسية مثل (الاسم، البريد الإلكتروني) من خلال تسجيل الدخول بجوجل لتسهيل عملية الدخول. كما نقوم بتسجيل بيانات المتصفح لأغراض أمنية.</p><h2>2. سرية البيانات المشفرة</h2><p>بيانات الحسابات المعروضة للبيع يتم تشفيرها فوراً باستخدام خوارزميات مصرفية (AES-256). لا يمكن لأي شخص الاطلاع عليها إلا في حالات النزاع.</p>`;
+  const content = isTerms ? `<h2>1. طبيعة المنصة (الوساطة)</h2><p>منصة ضمان DAMAN P2P هي منصة وسيطة تتيح بيع وشراء الحسابات بين المستخدمين. المنصة لا تمتلك الحسابات ولا تتحمل مسؤولية أي إجراء من شركات الألعاب.</p><h2>2. نظام الضمان (Escrow)</h2><p>عند شراء إعلان، يُخصم المبلغ ويُحجز لدى المنصة. لا يُحوَّل للبائع إلا بعد تأكيد المشتري للاستلام أو مرور 48 ساعة على فتح البيانات تلقائياً.</p><h2>3. مسؤوليات البائع</h2><ul><li>الحساب ملك للبائع بشكل قانوني.</li><li>يُمنع بيع الحسابات المسروقة (حظر نهائي وإبلاغ الجهات).</li></ul><h2>4. مسؤوليات المشتري</h2><ul><li>تأمين الحساب فوراً (تغيير كلمة المرور والبريد).</li><li>تأكيد الاستلام خلال 24 ساعة (وإلا يتم التأكيد تلقائياً بعد 48 ساعة من فتح البيانات).</li></ul><h2>5. النزاعات والاسترداد</h2><p>يحق لأي طرف فتح نزاع خلال 24 ساعة من التسليم. قرار الدعم نهائي.</p><h2>⚠️ تحذير مهم للمشتري</h2><div style="background:#fef2f2; border:2px solid #fecaca; padding:15px; border-radius:10px; margin:15px 0;"><p style="color:#991b1b; font-weight:900; margin-bottom:10px;">بمجرد ضغطك على "عرض البيانات" تُعتبر قانونياً أنك:</p><ul style="color:#7f1d1d; font-weight:700; font-size:13px; padding-right:20px;"><li>استلمت الحساب كاملاً وهو مطابق للوصف.</li><li>تتحمل وحدك مسؤولية تأمينه.</li><li>لا يحق لك فتح نزاع لاحقاً بادعاء "لم أستلم".</li><li>أي محاولة لسرقة الحساب ستؤدي لحظرك نهائياً وإبلاغ الجهات الأمنية.</li></ul></div><h2>6. سياسة الخصوصية</h2><ul><li>بيانات الحسابات مشفرة بـ AES-256.</li><li>لا يمكن رؤيتها إلا في حالات نزاع موثقة.</li><li>كل فك تشفير يُسجل في audit_logs.</li><li>لا نشارك بياناتك مع أطراف ثالثة تسويقياً.</li></ul>` : `<h2>1. جمع المعلومات</h2><p>نحن نجمع بعض المعلومات الأساسية مثل (الاسم، البريد الإلكتروني) من خلال تسجيل الدخول بجوجل لتسهيل عملية الدخول. كما نقوم بتسجيل بيانات المتصفح لأغراض أمنية.</p><h2>2. سرية البيانات المشفرة</h2><p>بيانات الحسابات المعروضة للبيع يتم تشفيرها فوراً باستخدام خوارزميات مصرفية (AES-256). لا يمكن لأي شخص الاطلاع عليها إلا في حالات النزاع.</p>`;
 
-  $('app').innerHTML = `<style>.legal-page { background: #ffffff; color: #1a1a1a; min-height: 100vh; padding: 20px; border-radius: 14px; margin-top: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); font-family: 'Cairo', sans-serif; } .legal-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #e5e7eb; padding-bottom: 15px; margin-bottom: 20px; } .legal-title { font-size: 22px; font-weight: 900; color: #111827; margin: 0; } .legal-date { font-size: 11px; color: #6b7280; font-weight: 700; margin-top: 4px; } .legal-content h2 { font-size: 15px; font-weight: 900; color: #1f2937; margin-top: 24px; margin-bottom: 8px; background: #f3f4f6; padding: 8px 12px; border-radius: 8px; border-right: 4px solid #18181b; } .legal-content p { font-size: 13px; color: #4b5563; line-height: 1.8; margin-bottom: 12px; text-align: justify; } .legal-content ul { padding-right: 20px; margin-bottom: 12px; } .legal-content li { font-size: 13px; color: #4b5563; line-height: 1.8; margin-bottom: 6px; text-align: justify; } .legal-footer { text-align: center; font-size: 11px; color: #9ca3af; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; }</style><div class="legal-page"><div class="legal-header"><div><h1 class="legal-title">${title}</h1><div class="legal-date">آخر تحديث: نوفمبر 2026</div></div><button class="btn btn-ghost" style="border-color:#d1d5db; color:#374151; background:#f9fafb;" onclick="go('feed')"><i class="fa-solid fa-arrow-right"></i> عودة</button></div><div class="legal-content"><div style="background:#fef2f2; border:1px solid #fecaca; padding:12px; border-radius:8px; margin-bottom:20px;"><p style="color:#991b1b; font-weight:800; margin:0; font-size:12px;"><i class="fa-solid fa-circle-info"></i> يرجى قراءة هذه الشروط بعناية. بمجرد استخدامك للمنصة، فإنك توافق على الالتزام بجميع ما ورد فيها.</p></div>${content}<div class="legal-footer">جميع الحقوق محفوظة &copy; 2026 BLACKP2P<br>منصة الوساطة الآمنة لبيع وشراء الحسابات.</div></div></div>`;
+  $('app').innerHTML = `<style>.legal-page { background: #ffffff; color: #1a1a1a; min-height: 100vh; padding: 20px; border-radius: 14px; margin-top: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); font-family: 'Cairo', sans-serif; } .legal-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #e5e7eb; padding-bottom: 15px; margin-bottom: 20px; } .legal-title { font-size: 22px; font-weight: 900; color: #111827; margin: 0; } .legal-date { font-size: 11px; color: #6b7280; font-weight: 700; margin-top: 4px; } .legal-content h2 { font-size: 15px; font-weight: 900; color: #1f2937; margin-top: 24px; margin-bottom: 8px; background: #f3f4f6; padding: 8px 12px; border-radius: 8px; border-right: 4px solid #18181b; } .legal-content p { font-size: 13px; color: #4b5563; line-height: 1.8; margin-bottom: 12px; text-align: justify; } .legal-content ul { padding-right: 20px; margin-bottom: 12px; } .legal-content li { font-size: 13px; color: #4b5563; line-height: 1.8; margin-bottom: 6px; text-align: justify; } .legal-footer { text-align: center; font-size: 11px; color: #9ca3af; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; }</style><div class="legal-page"><div class="legal-header"><div><h1 class="legal-title">${title}</h1><div class="legal-date">آخر تحديث: نوفمبر 2026</div></div><button class="btn btn-ghost" style="border-color:#d1d5db; color:#374151; background:#f9fafb;" onclick="go('feed')"><i class="fa-solid fa-arrow-right"></i> عودة</button></div><div class="legal-content"><div style="background:#fef2f2; border:1px solid #fecaca; padding:12px; border-radius:8px; margin-bottom:20px;"><p style="color:#991b1b; font-weight:800; margin:0; font-size:12px;"><i class="fa-solid fa-circle-info"></i> يرجى قراءة هذه الشروط بعناية. بمجرد استخدامك للمنصة، فإنك توافق على الالتزام بجميع ما ورد فيها.</p></div>${content}<div class="legal-footer">جميع الحقوق محفوظة &copy; 2026 ضمان DAMAN P2P<br>منصة الوساطة الآمنة لبيع وشراء الحسابات.</div></div></div>`;
 };
 
 window.verify = () => {
@@ -1756,4 +1786,158 @@ function renderOrders() {
   $('ol').innerHTML = items.length ? items.join('') : '<div class="empty-state"><i class="fa-regular fa-folder-open"></i><p>لا يوجد شيء هنا</p></div>';
 }
 
-window.setOT = k => { OT = k; renderOrders(); };9
+window.setOT = k => { OT = k; renderOrders(); };
+
+
+/* ================= DAMAN 1.6.3: نقل الملكية المشفّر + سلايدر VIP ================= */
+const TX = (() => {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64 = b => { const u = new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const KEYP = 'DMNKEY1:', ENCP = 'DMNENC1:';
+  const last = {}; const busy = {};
+  const idb = () => new Promise((res, rej) => { const r = indexedDB.open('daman_keys', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const idbGet = async k => { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction('k').objectStore('k').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); };
+  const idbSet = async (k, v) => { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('k', 'readwrite'); t.objectStore('k').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); };
+  const gen = () => crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+  const aes = (priv, pubRaw) => crypto.subtle.importKey('raw', pubRaw, { name: 'ECDH', namedCurve: 'P-256' }, false, [])
+    .then(pk => crypto.subtle.deriveKey({ name: 'ECDH', public: pk }, priv, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']));
+  const post = async (path, body) => {
+    const t = await auth.currentUser.getIdToken();
+    const r = await fetch(WORKER_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'تعذر الاتصال بالخادم'); return j;
+  };
+  const txt = m => (m && m.type === 'text' && typeof m.text === 'string') ? m.text : '';
+  const writeMsg = async (cid, text) => { const mr = push(R('chats/' + cid + '/messages')); await set(mr, { senderId: me.uid, type: 'text', text, createdAt: Date.now(), read: false }); return mr.key; };
+  const lastKeyOf = (cid, uid) => { const a = (last[cid] || []).filter(m => m.senderId === uid && txt(m).startsWith(KEYP)); return a.length ? a[a.length - 1] : null; };
+
+  // المشتري ينشئ مفتاحاً خاصاً بهذه الدردشة (لا يغادر جهازه) وينشر المفتاح العام
+  async function ensureKey(cid, c, d) {
+    try {
+      if (!me || !c || !d || d.buyerId !== me.uid || !['held', 'delivered'].includes(d.status) || busy[cid]) return;
+      if (!last[cid]) return;
+      const stored = await idbGet(cid + ':' + me.uid);
+      const mine = lastKeyOf(cid, me.uid);
+      if (stored && mine && txt(mine).slice(KEYP.length) === stored.pub) return;
+      busy[cid] = true;
+      let rec = stored;
+      if (!rec) { const kp = await gen(); rec = { priv: kp.privateKey, pub: b64(await crypto.subtle.exportKey('raw', kp.publicKey)) }; await idbSet(cid + ':' + me.uid, rec); }
+      if (!mine || txt(mine).slice(KEYP.length) !== rec.pub) await writeMsg(cid, KEYP + rec.pub);
+    } catch (e) { console.warn('ensureKey', e); } finally { busy[cid] = false; }
+  }
+
+  const card = (m, c) => {
+    const t = txt(m); if (!t) return null;
+    if (t.startsWith(KEYP)) return '';
+    if (t.startsWith(ENCP)) {
+      const mine = m.senderId === me.uid;
+      return '<div class="msg-system"><div class="msg-system-bubble" style="background:var(--success-bg);color:var(--success-tx);border:1px solid var(--success-bd)"><i class="fa-solid fa-lock"></i> ' + (mine ? 'أرسلتَ بيانات الحساب مشفّرة. لا يراها الدعم الفني، ولا يفتحها إلا المشتري.' : 'وصلتك بيانات الحساب مشفّرة. اضغط «فتح البيانات» في أعلى الدردشة.') + '</div></div>';
+    }
+    return null;
+  };
+
+  const tips = {
+    sellerHeld: ['المبلغ محجوز بأمان لدى المنصة. اضغط «نقل الملكية» وأرسل بيانات الحساب مشفّرة.', 'أرفق صورة تثبت أنك حذفت الحساب من جهازك وأنه لا يمكنك استرجاعه، فهذا يحميك عند أي نزاع.', 'حزمة البيانات التي لا يفتحها المشتري خلال 30 دقيقة تُحذف تلقائياً ويمكنك إعادة إرسالها.'],
+    buyerHeld: ['تم حجز مبلغك بأمان ولن يصل للبائع قبل أن تستلم الحساب.', 'ابقَ في الدردشة. سيرسل البائع بيانات الحساب مشفّرة وستظهر لك رسالة هنا.', 'لا تُنهِ أي معاملة ولا تدفع للبائع خارج المنصة.'],
+    buyerDelivered: ['تأكد من الحساب قبل الضغط على «تأكيد الاستلام»: افتح البيانات، سجّل الدخول، وغيّر البريد وكلمة المرور فوراً.', 'يتم الدفع تلقائياً إلى البائع بعد 48 ساعة من فتحك للبيانات، ما لم تفتح نزاعاً قبل ذلك.', 'حزمة البيانات المشفّرة تُحذف بعد 30 دقيقة إن لم تفتحها. إن حدث ذلك اطلب من البائع إعادة الإرسال.'],
+    sellerDelivered: ['أُرسلت البيانات. بانتظار فتح المشتري لها (تُحذف تلقائياً بعد 30 دقيقة إن لم تُفتح).', 'بعد فتحها يتم تحويل المبلغ إليك تلقائياً بعد 48 ساعة، أو فور تأكيد المشتري، ما لم يُفتح نزاع.']
+  };
+  const tip = (d, isBuyer, isSeller) => {
+    let k = null;
+    if (d.status === 'held') k = isBuyer ? 'buyerHeld' : isSeller ? 'sellerHeld' : null;
+    else if (d.status === 'delivered') k = isBuyer ? 'buyerDelivered' : isSeller ? 'sellerDelivered' : null;
+    if (!k) return '';
+    return '<div class="deal-tips"><b><i class="fa-solid fa-lightbulb"></i> نصائح لهذه الخطوة</b><ul>' + tips[k].map(x => '<li>' + E(x) + '</li>').join('') + '</ul></div>';
+  };
+
+  // ---------- البائع: نقل الملكية ----------
+  window.openTransfer = async cid => {
+    if (!requireAuth()) return;
+    try {
+      const chat = (await get(R('chats/' + cid))).val();
+      if (!chat || chat.sellerId !== me.uid) throw new Error('هذه الخدمة للبائع فقط');
+      if (!last[cid]) { const s = await get(query(R('chats/' + cid + '/messages'), limitToLast(100))); last[cid] = Object.values(s.val() || {}).sort((x, y) => x.createdAt - y.createdAt); }
+      const km = lastKeyOf(cid, chat.buyerId);
+      if (!km) throw new Error('لم يجهّز المشتري مفتاح التشفير بعد. اطلب منه فتح هذه الدردشة ثم أعد المحاولة بعد لحظات.');
+      const pubRaw = unb64(txt(km).slice(KEYP.length));
+      const r = await Swal.fire({
+        title: 'نقل ملكية الحساب', width: 520, showCancelButton: true, confirmButtonText: 'تشفير وإرسال', cancelButtonText: 'إلغاء', focusConfirm: false,
+        html: '<div style="text-align:right;font-size:12px;line-height:1.9" dir="rtl">' +
+          '<div style="background:var(--success-bg);border:1px solid var(--success-bd);color:var(--success-tx);padding:9px;border-radius:10px;margin-bottom:10px"><i class="fa-solid fa-lock"></i> تُشفَّر البيانات على جهازك ولا يستطيع الدعم الفني ولا أي طرف آخر قراءتها. المشتري فقط يفتحها.</div>' +
+          '<input id="tx_e" class="swal2-input" style="margin:4px 0" dir="ltr" placeholder="إيميل / اسم الحساب" autocomplete="off">' +
+          '<input id="tx_p" class="swal2-input" style="margin:4px 0" dir="ltr" placeholder="كلمة المرور" autocomplete="off">' +
+          '<textarea id="tx_n" class="swal2-textarea" style="margin:4px 0" placeholder="ملاحظات للمشتري (اختياري): رمز استرجاع، ربط الحساب…"></textarea>' +
+          '<label style="display:block;margin:8px 0 4px;font-weight:800">صور إثبات (حذف الحساب من جهازك وعدم قدرتك على استرجاعه)</label>' +
+          '<input id="tx_f" type="file" accept="image/*" multiple>' +
+          '<label style="display:flex;gap:6px;margin-top:10px;font-weight:800"><input id="tx_c" type="checkbox" style="width:auto"> أقرّ أنني حذفت الحساب من جهازي ولن أحاول استرجاعه بعد التسليم.</label>' +
+          '<p style="margin-top:8px;color:var(--text-3)">تُحذف الحزمة تلقائياً إن لم يفتحها المشتري خلال 30 دقيقة.</p></div>',
+        preConfirm: () => {
+          const e = document.getElementById('tx_e').value.trim(), p = document.getElementById('tx_p').value, n = document.getElementById('tx_n').value.trim();
+          if (e.length < 3 || p.length < 3) { Swal.showValidationMessage('أدخل الإيميل وكلمة المرور'); return false; }
+          if (!document.getElementById('tx_c').checked) { Swal.showValidationMessage('يجب الإقرار قبل الإرسال'); return false; }
+          return { e, p, n: n.slice(0, 300), files: [...document.getElementById('tx_f').files].slice(0, 5) };
+        }
+      });
+      if (!r.isConfirmed) return;
+      Swal.fire({ title: 'جاري التشفير والإرسال...', didOpen: () => Swal.showLoading(), showConfirmButton: false, allowOutsideClick: false });
+      const eph = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+      const key = await aes(eph.privateKey, pubRaw);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const body = enc.encode(JSON.stringify({ e: r.value.e, p: r.value.p, n: r.value.n }));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(cid) }, key, body);
+      const pkg = ENCP + JSON.stringify({ k: b64(await crypto.subtle.exportKey('raw', eph.publicKey)), i: b64(iv), c: b64(ct) });
+      if (pkg.length > 1900) throw new Error('البيانات أطول من المسموح');
+      for (const f of r.value.files) { const url = await img(f); await send(cid, '', url); }
+      const msgId = await writeMsg(cid, pkg);
+      await post('/transfer-sent', { chatId: cid, msgId });
+      await update(R('chats/' + cid), { lastMessage: '🔐 بيانات الحساب (مشفّرة)', updatedAt: Date.now() }).catch(() => {});
+      Swal.close(); ok('تم إرسال بيانات الحساب مشفّرة');
+    } catch (e) { Swal.close(); bad(e); }
+  };
+
+  // ---------- المشتري: فتح البيانات ----------
+  window.openVault = async (cid, postId) => {
+    if (!requireAuth()) return;
+    try {
+      if (!last[cid]) { const s = await get(query(R('chats/' + cid + '/messages'), limitToLast(100))); last[cid] = Object.values(s.val() || {}).sort((x, y) => x.createdAt - y.createdAt); }
+      const chat = (await get(R('chats/' + cid))).val();
+      const pk = (last[cid] || []).filter(m => m.senderId === chat.sellerId && txt(m).startsWith(ENCP));
+      if (!pk.length) { if (postId && typeof window.reveal === 'function') return window.reveal(postId, cid); throw new Error('لم تصل بيانات بعد، أو حُذفت لانتهاء مهلة 30 دقيقة. اطلب من البائع إعادة الإرسال.'); }
+      const rec = await idbGet(cid + ':' + me.uid);
+      if (!rec) { await ensureKey(cid, chat, { buyerId: me.uid, status: 'held' }); throw new Error('مفتاح فتح البيانات غير موجود على هذا الجهاز (جهاز جديد أو مسح بيانات المتصفح). أنشأنا لك مفتاحاً جديداً؛ اطلب من البائع الضغط على «إعادة إرسال».'); }
+      const o = JSON.parse(txt(pk[pk.length - 1]).slice(ENCP.length));
+      let plain;
+      try {
+        const key = await aes(rec.priv, unb64(o.k));
+        plain = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.i), additionalData: enc.encode(cid) }, key, unb64(o.c))));
+      } catch (_) { throw new Error('تعذر فك التشفير بهذا الجهاز. اطلب من البائع إعادة الإرسال.'); }
+      await Swal.fire({
+        title: 'بيانات الحساب', confirmButtonText: 'تم النسخ، سأغيّر البيانات الآن', width: 520,
+        html: '<div dir="rtl" style="text-align:right;font-size:12px;line-height:1.9"><div style="background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--warn-tx);padding:9px;border-radius:10px;margin-bottom:10px"><b>تأكد من الحساب أولاً:</b> سجّل الدخول وتحقق أنه مطابق للوصف، ثم غيّر البريد وكلمة المرور فوراً. بعد 48 ساعة من فتح البيانات يُحوَّل المبلغ للبائع تلقائياً ما لم تفتح نزاعاً.</div>' +
+          '<div dir="ltr" style="text-align:left;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:monospace;word-break:break-all"><div><b>Account:</b> ' + E(plain.e) + '</div><div><b>Password:</b> ' + E(plain.p) + '</div>' + (plain.n ? '<div><b>Note:</b> ' + E(plain.n) + '</div>' : '') + '</div></div>'
+      });
+      post('/transfer-ack', { chatId: cid }).catch(() => {});
+    } catch (e) { bad(e); }
+  };
+
+  // ---------- سلايدر VIP: 5 حسابات تتبدل كل 6 ساعات ----------
+  const BUCKET = 6 * 3600000;
+  const seeded = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  let vipBucket = -1, vipTimer = null;
+  function vip() {
+    const el = document.getElementById('vip-slider'); if (!el) return;
+    const b = Math.floor(Date.now() / BUCKET);
+    const pool = Object.entries(P).map(([id, p]) => ({ id, ...p })).filter(p => p.status === 'active' && S_PRO[p.sellerId]).sort((x, y) => x.id < y.id ? -1 : 1);
+    if (!pool.length) { el.innerHTML = ''; return; }
+    const rnd = seeded(b); const a = pool.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    const pick = a.slice(0, 5);
+    el.innerHTML = '<div class="vip-head"><b><i class="fa-solid fa-crown"></i> حسابات VIP المميزة</b><span>تتجدد كل 6 ساعات</span></div><div class="vip-track hide-scroll">' +
+      pick.map(p => { const ph = Security.img(p.photos); return '<div class="vip-card" onclick="openPost(\'' + E(p.id) + '\')">' +
+        (ph[0] ? '<img src="' + ph[0] + '" alt="" loading="lazy">' : '<div class="vip-ph"><i class="fa-regular fa-image"></i></div>') +
+        '<div class="vip-info"><b>' + E(p.game) + '</b><span>' + E(p.price) + ' ج</span></div></div>'; }).join('') + '</div>';
+    if (!vipTimer) vipTimer = setInterval(() => { if (Math.floor(Date.now() / BUCKET) !== vipBucket && document.getElementById('vip-slider')) { vipBucket = Math.floor(Date.now() / BUCKET); vip(); } }, 60000);
+    vipBucket = b;
+  }
+  return { last, ensureKey, card, tip, vip };
+})();
