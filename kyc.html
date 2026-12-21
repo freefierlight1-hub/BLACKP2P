@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>توثيق الحساب | BLACKP2P</title>
+<title>توثيق الحساب | ضمان DAMAN P2P</title>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -227,7 +227,7 @@ h1{font-size:26px;font-weight:900;line-height:1.35;margin-bottom:8px}
 
 <header class="top">
   <a class="back-link" href="index.html">&rarr; رجوع للسوق</a>
-  <div class="brand">BLACK<i>P2P</i></div>
+  <div class="brand">DAMAN <i>P2P</i></div>
 </header>
 
 <main>
@@ -461,8 +461,7 @@ const KYC_HOOKS = {
   async checkDuplicate({ idHash }){
     const f = await getFB();
     if (f){
-      const snap = await f.get(f.ref(f.db, 'kyc_ids/' + idHash));
-      return { exists: snap.exists() && snap.val() !== f.uid };
+      try { const snap = await f.get(f.ref(f.db, 'kyc_ids/' + idHash)); return { exists: snap.exists() && snap.val() !== f.uid }; } catch (_) { return { exists: false }; }
     }
     await sleep(700);                       // وضع تجريبي
     const used = JSON.parse(localStorage.getItem('kyc_demo_ids') || '[]');
@@ -833,7 +832,7 @@ async function submitKyc(){
     console.error(e);
     const code = String((e && (e.code || e.message)) || '');
     let msg;
-    if (/PERMISSION_DENIED/i.test(code)) msg = 'تعذر إرسال الطلب: حسابك موثّق بالفعل أو لديك طلب قيد المراجعة.';
+    if (/PERMISSION_DENIED/i.test(code)) msg = 'تعذر إرسال الطلب: حسابك موثّق بالفعل، أو لديك طلب قيد المراجعة، أو أن هذه الهوية مسجلة في حساب آخر.';
     else if (!navigator.onLine || /network|failed to fetch/i.test(code)) msg = 'تعذر الاتصال بالإنترنت. تحقق من الشبكة وأعد المحاولة.';
     else msg = 'فشل الإرسال: ' + ((e && e.message) || 'خطأ غير معروف');
     alertBox.textContent = msg;
