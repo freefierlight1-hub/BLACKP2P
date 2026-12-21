@@ -167,3 +167,19 @@ html.dark .swal2-confirm{background:#fafafa!important;color:#0a0a0a!important}
     max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center center; user-select: none; cursor: grab;
 }
 .custom-zoom-img:active { cursor: grabbing; }
+
+/* ===== DAMAN 1.6.3 ===== */
+.vip-wrap{margin:0 0 14px}
+.vip-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px}
+.vip-head b{color:var(--gold-tx)}.vip-head span{color:var(--text-4);font-size:10px;font-weight:700}
+.vip-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.vip-card{flex:0 0 62%;max-width:240px;scroll-snap-align:start;border:2px solid var(--gold-solid);border-radius:14px;overflow:hidden;background:var(--surface);cursor:pointer;box-shadow:0 0 12px rgba(234,179,8,.25);transition:transform .15s}
+.vip-card:active{transform:scale(.98)}
+.vip-card img,.vip-ph{width:100%;height:110px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface-3);color:var(--text-4)}
+.vip-info{display:flex;justify-content:space-between;padding:8px 10px;font-size:12px;font-weight:800;gap:6px}
+.vip-info span{color:var(--gold-tx)}
+.deal-tips{margin:8px 0 0;padding:10px 12px;background:var(--info-bg);border:1px solid var(--info-bd);border-radius:12px;font-size:11px;line-height:1.8;color:var(--text-2)}
+.deal-tips b{display:block;color:var(--info-tx);margin-bottom:3px}
+.deal-tips ul{margin:0;padding-right:16px}
+.post-card,.vip-card,.btn{-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
