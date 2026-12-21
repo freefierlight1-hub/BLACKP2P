@@ -1,13 +1,11 @@
-const CACHE_NAME = 'blackp2p-v2';
+const CACHE_NAME = 'daman-p2p-v1.6.3';
 const ASSETS = [
     './',
     './index.html',
-    './Admin.html',
     './kyc.html',
-    './auth.html',
-    './welcome.html',
     './style.css',
     './script.js',
+    './pay-logos.js',
     './manifest.json',
     'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap',
     'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
@@ -19,7 +17,7 @@ self.addEventListener('install', (e) => {
     self.skipWaiting();
     e.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(ASSETS);
+            return Promise.allSettled(ASSETS.map(a => cache.add(a)));
         })
     );
 });
@@ -39,6 +37,12 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
     // لا نخزن طلبات Firebase أو API في الكاش
     if (e.request.url.includes('firebaseio.com') || e.request.url.includes('workers.dev') || e.request.url.includes('imgbb.com')) {
+        return;
+    }
+    if (e.request.method !== 'GET') return;
+    const u = new URL(e.request.url);
+    if (u.origin === location.origin && /\.(js|css|html)$|\/$/.test(u.pathname)) {
+        e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE_NAME).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
         return;
     }
     e.respondWith(
